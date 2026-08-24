@@ -1,0 +1,11 @@
+import { RefreshCw, Search, Star, GitFork, AlertTriangle, Activity } from 'lucide-react';
+import { HealthChart } from '../components/HealthChart';
+import { MetricCard } from '../components/MetricCard';
+import { ProjectTable } from '../components/ProjectTable';
+import { useDashboard } from '../hooks/useDashboard';
+
+export default function Dashboard() {
+  const d = useDashboard();
+  const submit = (e: React.FormEvent) => { e.preventDefault(); if (d.username.trim()) d.load(d.username.trim()); };
+  return <main className="main"><header className="topbar"><div><span className="eyebrow">DEVELOPER ANALYTICS</span><h1>PulseBoard</h1><p>Visão real da sua presença no GitHub.</p></div><form onSubmit={submit} className="search"><Search size={18}/><input value={d.username} onChange={e => d.setUsername(e.target.value)} placeholder="usuário do GitHub"/><button disabled={d.loading}>{d.loading ? 'Sincronizando…' : 'Sincronizar'}</button></form></header>{d.error && <div className="error">{d.error}</div>}{d.profile && <section className="profile"><img src={d.profile.avatar_url} /><div><strong>{d.profile.name || d.profile.login}</strong><span>@{d.profile.login}</span><p>{d.profile.bio || 'Perfil do GitHub sem bio.'}</p></div><a href={d.profile.html_url} target="_blank" rel="noreferrer">Ver perfil ↗</a></section>}{d.metrics && <section className="metrics"><MetricCard label="Repositórios" value={d.metrics.total_projects} hint="projetos públicos"/><MetricCard label="Stars" value={d.metrics.total_stars} hint="reconhecimento"/><MetricCard label="Forks" value={d.metrics.total_forks} hint="colaborações"/><MetricCard label="Saúde média" value={d.metrics.average_health} hint="score / 100"/></section>}<section className="grid"><HealthChart projects={d.projects}/><div className="insight"><div className="insight-icon"><Activity size={20}/></div><span>INSIGHT</span><h2>{d.metrics?.top_language || '—'}</h2><p>é sua linguagem mais presente entre os repositórios sincronizados.</p><div className="mini"><span><Star size={15}/> {d.metrics?.total_stars || 0} stars</span><span><GitFork size={15}/> {d.metrics?.total_forks || 0} forks</span><span><AlertTriangle size={15}/> {d.metrics?.open_issues || 0} issues</span></div></div></section><ProjectTable projects={d.projects}/><footer>PulseBoard · dados sincronizados diretamente da API do GitHub</footer></main>;
+}

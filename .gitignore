@@ -1,0 +1,12 @@
+.env
+**/.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+
+.git-pulseboard/
+
+frontend/tsconfig.tsbuildinfo
